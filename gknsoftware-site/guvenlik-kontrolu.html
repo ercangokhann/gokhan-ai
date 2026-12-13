@@ -66,6 +66,32 @@
   .how dd{margin:0}
   footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(--muted)}
   @media(max-width:560px){.summary{flex-direction:column;align-items:flex-start}.how dl{grid-template-columns:1fr}.check{grid-template-columns:1fr}.badge{grid-row:auto;justify-self:start}}
+
+  /* tarama ve puan animasyonu */
+  @view-transition{navigation:auto}
+  .scan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:22px}
+  .scan h2{margin:0 0 14px;font-size:20px;color:var(--cream);display:flex;align-items:center;gap:10px}
+  .scan h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--clay);animation:scNabz 1s ease-in-out infinite}
+  .scan-row{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line);opacity:0;transform:translateX(-10px);animation:scGir .4s ease forwards}
+  .scan-row:first-of-type{border-top:none}
+  .scan-row b{font-family:var(--mono);font-size:15px;color:var(--cream)}
+  .scan-row span{font-size:15px;color:var(--muted)}
+  .scan-bar{height:4px;border-radius:2px;background:var(--card2);overflow:hidden;grid-column:1/-1;margin-top:-4px}
+  .scan-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--clay),transparent);animation:scTara 1.1s linear infinite}
+  .scan-row.bitti .scan-bar i{animation:none;width:100%;background:var(--line)}
+  .scan-row .badge{grid-row:auto}
+  .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--clay);border-radius:50%;animation:scDon .7s linear infinite}
+  @keyframes scDon{to{transform:rotate(360deg)}}
+  @keyframes scTara{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+  @keyframes scNabz{50%{opacity:.25}}
+  @keyframes scGir{to{opacity:1;transform:none}}
+  .gauge{position:relative;width:112px;height:112px;flex:0 0 112px}
+  .gauge svg{display:block;transform:rotate(-90deg)}
+  .gauge .g-not{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .gauge .g-not b{font-size:44px;font-weight:700;color:var(--cream)}
+  .gauge .g-not small{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px}
+  .checks .check{opacity:0;transform:translateY(10px);animation:scGir .45s ease forwards}
+  @media (prefers-reduced-motion:reduce){.scan-row,.checks .check{animation:none;opacity:1;transform:none}.scan-bar i,.spin,.scan h2 .dot{animation:none}}
 </style>
 </head>
 <body>
@@ -247,6 +273,38 @@
   }
   var LABEL = {ok:'İYİ', warn:'GELİŞTİRİLMELİ', bad:'RİSKLİ', info:'BİLGİ'};
 
+
+  var AZALT = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var KEYS = [['MX','E-posta sunucusu'],['SPF','Gönderici izni'],['DKIM','Dijital imza'],['DMARC','Sahtecilik koruması'],['HTTPS','Şifreli bağlantı'],['DNSSEC','DNS imzası']];
+  function taramaBaslat(d){
+    var h = '<div class="scan" id="scan"><h2><span class="dot"></span>' + esc(d) + ' taranıyor</h2>';
+    KEYS.forEach(function(k, n){
+      h += '<div class="scan-row" id="sr-' + k[0] + '" style="animation-delay:' + (n * 0.12).toFixed(2) + 's"><b>' + k[0] + '</b><span>' + k[1] + '</span><i class="spin"></i><div class="scan-bar"><i></i></div></div>';
+    });
+    out.innerHTML = h + '</div>'; out.classList.remove('hidden');
+  }
+  function taramaSatir(key, r){
+    var row = document.getElementById('sr-' + key); if (!row) return;
+    var sp = row.querySelector('.spin'); if (!sp) return;
+    var b = document.createElement('span'); b.className = 'badge b-' + (r ? r.status : 'info');
+    b.textContent = r ? LABEL[r.status] : 'OKUNAMADI';
+    row.replaceChild(b, sp); row.classList.add('bitti');
+  }
+  function bekle(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function puanCanlandir(pct){
+    var yay = document.getElementById('gYay'), puan = document.getElementById('gPuan');
+    if (!yay) return;
+    var C = parseFloat(yay.getAttribute('stroke-dasharray')), hedef = C * (1 - pct / 100);
+    if (AZALT) { yay.setAttribute('stroke-dashoffset', hedef); puan.textContent = pct + '/100'; return; }
+    var bas = performance.now(), sure = 1400;
+    (function adim(t){
+      var x = Math.min(1, (t - bas) / sure), e = 1 - Math.pow(1 - x, 3);
+      yay.setAttribute('stroke-dashoffset', (C - (C - hedef) * e).toFixed(1));
+      puan.textContent = Math.round(pct * e) + '/100';
+      if (x < 1) requestAnimationFrame(adim);
+    })(bas);
+  }
+
   function render(d, results){
     var score = 0, max = 0;
     results.forEach(function(r){ score += r.score; max += r.max; });
@@ -255,12 +313,16 @@
     var issues = results.filter(function(r){ return r.status === 'bad' || r.status === 'warn'; });
 
     var html = '';
-    html += '<div class="summary"><div class="grade" style="background:' + g[1] + '">' + g[0] + '</div><div>' +
+    var R = 48, C = (2 * Math.PI * R).toFixed(1);
+    html += '<div class="summary"><div class="gauge" id="gauge" data-pct="' + pct + '" data-not="' + g[0] + '">' +
+      '<svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="' + R + '" fill="none" stroke="rgba(244,241,234,.10)" stroke-width="10"/>' +
+      '<circle id="gYay" cx="56" cy="56" r="' + R + '" fill="none" stroke="' + g[1] + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg>' +
+      '<div class="g-not"><b id="gNot">' + g[0] + '</b><small id="gPuan">0/100</small></div></div><div>' +
       '<h2>' + esc(d) + ' — ' + pct + ' / 100</h2><p>' + g[2] + '. ' +
       (issues.length ? issues.length + ' konuda iyileştirme öneriyoruz.' : 'Temel e-posta ve web güvenliği ayarlarınız yerinde.') + '</p></div></div>';
     html += '<div class="checks">';
-    results.forEach(function(r){
-      html += '<div class="check"><span class="badge b-' + r.status + '">' + LABEL[r.status] + '</span>' +
+    results.forEach(function(r, n){
+      html += '<div class="check" style="animation-delay:' + (0.5 + n * 0.09).toFixed(2) + 's"><span class="badge b-' + r.status + '">' + LABEL[r.status] + '</span>' +
         '<h3>' + esc(r.title) + '</h3><p>' + esc(r.text) + (r.code ? ' <code>' + esc(r.code) + '</code>' : '') + '</p></div>';
     });
     html += '</div>';
@@ -278,7 +340,8 @@
 
     out.innerHTML = html;
     out.classList.remove('hidden');
-    out.scrollIntoView({behavior:'smooth', block:'start'});
+    out.scrollIntoView({behavior: AZALT ? 'auto' : 'smooth', block:'start'});
+    puanCanlandir(pct);
   }
 
   form.addEventListener('submit', function(e){
@@ -291,12 +354,15 @@
     }
     input.value = d;
     btn.disabled = true; btn.textContent = 'Kontrol ediliyor…';
-    out.innerHTML = '<p>Kayıtlar okunuyor…</p>'; out.classList.remove('hidden');
+    taramaBaslat(d);
 
-    var jobs = [checkMX(d), checkSPF(d), checkDKIM(d), checkDMARC(d), checkHTTPS(d), checkDNSSEC(d)].map(function(p){
-      return p.catch(function(){ return null; });
+    var jobs = [checkMX(d), checkSPF(d), checkDKIM(d), checkDMARC(d), checkHTTPS(d), checkDNSSEC(d)].map(function(p, n){
+      var en = AZALT ? 0 : 450 + n * 260;   // satırlar sırayla kapanır, en hızlı yanıt bile görünür kalır
+      return Promise.all([p.catch(function(){ return null; }), bekle(en)]).then(function(v){
+        taramaSatir(KEYS[n][0], v[0]); return v[0];
+      });
     });
-    Promise.all(jobs).then(function(res){
+    Promise.all(jobs).then(function(res){ return bekle(AZALT ? 0 : 450).then(function(){ return res; }); }).then(function(res){
       var ok = res.filter(Boolean);
       if (ok.length < 3) {
         out.innerHTML = '<div class="err">DNS sorgusu yapılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.</div>';
