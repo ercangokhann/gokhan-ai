@@ -20,7 +20,8 @@
     if (!cv) return;
     var ayar = CESIT[el.dataset.arka] || CESIT.hero;
     var s = { el: el, cv: cv, ctx: cv.getContext('2d'), a: ayar,
-              p: [], w: 0, h: 0, dpr: 1, gorunur: false, t: Math.random() * 1000 };
+              p: [], w: 0, h: 0, dpr: 1, gorunur: false, t: Math.random() * 1000,
+              paket: (el.dataset.arka || 'hero') === 'hero' ? [] : null };
     olc(s);
     sahneler.push(s);
 
@@ -85,12 +86,35 @@
         var dx = p[i].x - p[j].x, dy = p[i].y - p[j].y;
         var d = Math.sqrt(dx * dx + dy * dy);
         if (d < a.mesafe) {
+          if (s.paket && d > 60 && Math.random() < 0.0009 * (dt || 0) && s.paket.length < 7)
+            s.paket.push({ i: i, j: j, t: 0, sure: 900 + d * 6 });
           c.strokeStyle = 'rgba(217,119,87,' + (a.cizgi * (1 - d / a.mesafe)).toFixed(3) + ')';
           c.lineWidth = 1;
           c.beginPath();
           c.moveTo(p[i].x, p[i].y); c.lineTo(p[j].x, p[j].y);
           c.stroke();
         }
+      }
+    }
+
+    /* hero: bağlantılar üzerinde akan veri paketleri */
+    if (s.paket) {
+      for (i = s.paket.length - 1; i >= 0; i--) {
+        var k = s.paket[i], A = p[k.i], B = p[k.j];
+        k.t += (dt || 0) * 16.7;
+        var u = k.t / k.sure;
+        if (u >= 1 || !A || !B) { s.paket.splice(i, 1); continue; }
+        var e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        var px = A.x + (B.x - A.x) * e, py = A.y + (B.y - A.y) * e;
+        var tx = A.x + (B.x - A.x) * Math.max(0, e - 0.16), ty = A.y + (B.y - A.y) * Math.max(0, e - 0.16);
+        var iz = c.createLinearGradient(tx, ty, px, py);
+        iz.addColorStop(0, 'rgba(240,165,126,0)'); iz.addColorStop(1, 'rgba(240,165,126,.85)');
+        c.strokeStyle = iz; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(tx, ty); c.lineTo(px, py); c.stroke();
+        c.beginPath(); c.arc(px, py, 2.6, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(255,214,190,.95)'; c.fill();
+        c.beginPath(); c.arc(px, py, 7, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(240,165,126,.18)'; c.fill();
       }
     }
 
