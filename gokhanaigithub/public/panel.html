@@ -48,6 +48,7 @@
       <div class="pad" id="tabs" style="display:none;padding-bottom:0;border-bottom:0">
         <div class="acts" style="justify-content:flex-start">
           <button class="btn primary" data-tab="talep">Teklif talepleri</button>
+          <button class="btn" data-tab="kampanya">Kampanya e-postaları</button>
           <button class="btn" data-tab="log">Giriş kayıtları</button>
           <button class="btn" data-tab="users">Kullanıcılar</button>
           <button class="btn" data-tab="live">Açık oturumlar</button>
@@ -114,6 +115,14 @@
         <div id="talepNot"></div>
         <div class="acts" id="talepFiltre" style="justify-content:flex-start;margin:12px 0"></div>
         <div id="talepWrap"></div>
+      </section>
+
+      <!-- KAMPANYA E-POSTALARI -->
+      <section class="pad" id="tab-kampanya" style="display:none">
+        <h2>Kampanya e-postaları: yanıtlar ve geri dönenler</h2>
+        <div id="kmpDurum"></div>
+        <div class="acts" id="kmpFiltre" style="justify-content:flex-start;margin:12px 0"></div>
+        <div id="kmpWrap"></div>
       </section>
 
       <!-- YAPAY ZEKA KULLANIMI -->
@@ -195,7 +204,7 @@
 
   /* ── sekmeler ─────────────────────────────────────── */
   function show(name){
-    ['talep','log','users','live','usage','kvkk'].forEach(function(t){
+    ['talep','kampanya','log','users','live','usage','kvkk'].forEach(function(t){
       document.getElementById('tab-' + t).style.display = (t === name ? '' : 'none');
     });
     document.querySelectorAll('#tabs .btn').forEach(function(b){
@@ -205,6 +214,7 @@
     if (name === 'usage') loadUsage();
     if (name === 'kvkk') loadKvkk();
     if (name === 'talep') loadTalep();
+    if (name === 'kampanya') loadKampanya();
   }
   document.querySelectorAll('#tabs .btn').forEach(function(b){
     b.addEventListener('click', function(){ show(b.dataset.tab); });
@@ -507,6 +517,71 @@
     });
     k.disabled = false; k.textContent = r.ok ? 'Kaydedildi' : 'Hata';
     setTimeout(function(){ k.textContent = 'Kaydet'; }, 1500);
+  });
+  /* ── kampanya e-postaları ─────────────────────────── */
+  var K_TUR = { yanit:'Yanıtlar', geri_donen:'Geri dönenler', otomatik:'Otomatik yanıtlar', diger:'Diğer' };
+  var kFiltre = '';
+  async function loadKampanya(){
+    var r = await NP.get('/api/yonetim/kampanya' + (kFiltre ? '?tur=' + kFiltre : ''));
+    if (!r.ok) return;
+    var d = r.data, s = d.durum;
+    var ayar =
+      '<div class="note" style="margin-top:10px"><b>' + (s.sifreVar ? 'Posta kutusu bağlı' : 'Posta kutusu bağlı değil') + '</b> · ' +
+      E(s.kullanici) + ' @ ' + E(s.host) +
+      (s.sonKontrol ? ' · son kontrol ' + NP.stamp(s.sonKontrol) + ' <span class="dim">(' + NP.ago(s.sonKontrol) + ')</span>' : '') +
+      (s.sonHata ? '<div style="color:var(--warn);margin-top:6px">Son hata: ' + E(s.sonHata) + '</div>' : '') +
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+      '<input id="kmpSifre" type="password" autocomplete="new-password" placeholder="' + E(s.kullanici) + ' kutusunun şifresi" style="min-width:260px">' +
+      '<button class="btn primary" id="kmpKaydet">' + (s.sifreVar ? 'Şifreyi güncelle' : 'Bağla') + '</button>' +
+      (s.sifreVar ? '<button class="btn" id="kmpTara">Şimdi kontrol et</button>' : '') +
+      '<span id="kmpMsg" class="dim"></span></div>' +
+      '<div class="dim" style="font-size:11px;margin-top:6px">Şifre şifrelenerek saklanır. Kutu yalnızca okunur: hiçbir ileti silinmez, taşınmaz ya da okundu yapılmaz. Kontrol 10 dakikada bir otomatik yapılır.</div></div>';
+    document.getElementById('kmpDurum').innerHTML = ayar;
+    document.getElementById('kmpFiltre').innerHTML =
+      '<button class="btn' + (kFiltre ? '' : ' primary') + '" data-k="">Tümü</button>' +
+      Object.keys(K_TUR).map(function(k){
+        return '<button class="btn' + (kFiltre === k ? ' primary' : '') + '" data-k="' + k + '">' + K_TUR[k] + ' (' + (d.sayilar[k] || 0) + ')</button>';
+      }).join('');
+    var w = document.getElementById('kmpWrap');
+    if (!d.posta.length){ w.innerHTML = '<div class="empty">' + (s.sifreVar ? 'Kayıt yok.' : 'Posta kutusu bağlanınca yanıtlar ve geri dönen e-postalar burada listelenecek.') + '</div>'; return; }
+    w.innerHTML = '<table><thead><tr><th>Tarih</th><th>Tür</th><th>Kimden / adres</th><th class="hide-s">İçerik</th><th>İşlendi</th></tr></thead><tbody>' +
+      d.posta.map(function(p){
+        var etiket = p.tur === 'geri_donen' ? '<span style="color:var(--warn)">Geri döndü</span>'
+          : p.tur === 'yanit' ? (p.cikar ? '<span style="color:var(--warn)">Yanıt · listeden çıkar</span>' : '<span style="color:var(--ok,#6c6)">Yanıt</span>')
+          : E(K_TUR[p.tur] || p.tur);
+        return '<tr><td class="dim">' + (p.tarih ? NP.stamp(p.tarih) : '—') + '</td><td>' + etiket + '</td>' +
+          '<td>' + (p.tur === 'geri_donen' ? '<b>' + E(p.ilgili || '?') + '</b><div class="dim" style="font-size:10.5px">' + E(p.neden).slice(0, 160) + '</div>'
+                   : E(p.kimden_ad || '') + '<div style="font-size:11px"><a href="mailto:' + E(p.kimden) + '">' + E(p.kimden) + '</a></div>') +
+          '<div class="dim" style="font-size:10.5px">' + E(p.konu) + '</div></td>' +
+          '<td class="hide-s" style="max-width:380px;white-space:pre-wrap;font-size:12px">' + E((p.ozet || '').slice(0, 600)) + '</td>' +
+          '<td><input type="checkbox" data-islendi="' + p.id + '"' + (p.islendi ? ' checked' : '') + '></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  document.getElementById('tab-kampanya').addEventListener('click', async function(e){
+    var f = e.target.closest('[data-k]');
+    if (f){ kFiltre = f.dataset.k; loadKampanya(); return; }
+    var msg = document.getElementById('kmpMsg');
+    if (e.target.id === 'kmpKaydet'){
+      var pw = document.getElementById('kmpSifre').value;
+      if (!pw){ msg.textContent = 'Şifreyi yazın.'; return; }
+      e.target.disabled = true; msg.textContent = 'Bağlantı deneniyor…';
+      var r = await NP.post('/api/yonetim/kampanya/ayar', { sifre: pw });
+      e.target.disabled = false;
+      if (!r.ok){ msg.textContent = (r.data && r.data.error) || 'Hata'; return; }
+      msg.textContent = 'Bağlandı. İlk tarama başladı; birkaç dakika sonra yenileyin.';
+      setTimeout(loadKampanya, 8000);
+    }
+    if (e.target.id === 'kmpTara'){
+      e.target.disabled = true; msg.textContent = 'Kontrol ediliyor…';
+      var t = await NP.post('/api/yonetim/kampanya/tara');
+      e.target.disabled = false;
+      msg.textContent = t.ok && t.data.ok ? (t.data.yeni + ' yeni ileti.') : ((t.data && (t.data.hata || t.data.error)) || 'Hata');
+      loadKampanya();
+    }
+  });
+  document.getElementById('tab-kampanya').addEventListener('change', async function(e){
+    var c = e.target.closest('[data-islendi]');
+    if (c) await NP.patch('/api/yonetim/kampanya/' + c.dataset.islendi, { islendi: c.checked });
   });
 })();
 </script>
