@@ -10,6 +10,7 @@ import { chatRouter, migrateChat } from './chat.js';
 import { mountSor } from './sor.js';
 import { mountUye, migrateUye } from './uye.js';
 import { mountTeklifAcik, mountTeklifPanel, migrateTeklif } from './teklif.js';
+import { mountKampanyaApi, mountKampanyaPanel, migrateKampanya, kampanyaZamanlayici } from './kampanya.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(__dirname, '..', 'public');
@@ -115,6 +116,7 @@ const actorOf = (req) => ({
    çünkü gokhansoftware.com'dan çapraz köken isteği geliyor ve oturum kullanmıyor. */
 mountSor(app, ipOf);
 mountTeklifAcik(app, { ipOf, uaOf });
+mountKampanyaApi(app); // zamanlanmış görev: Bearer KAMPANYA_TOKEN ile salt okunur
 
 /* Site üyeliği — personel hesaplarından tamamen ayrı. CSRF korumasından sonra
    bağlanıyor, çünkü sayfalar aynı köken üzerinde ve X-GA-Request başlığı gönderiyor. */
@@ -122,6 +124,7 @@ mountTeklifAcik(app, { ipOf, uaOf });
 app.use('/api', csrfGuard);
 const { uyeGetir } = mountUye(app, { ipOf, uaOf, PROD });
 mountTeklifPanel(app, { ipOf, uaOf, uyeGetir, requireAuth, requireAdmin });
+mountKampanyaPanel(app, { requireAuth, requireAdmin, audit, actorOf });
 
 /* ── oturum ──────────────────────────────────────────── */
 
@@ -474,10 +477,12 @@ migrate()
   .then(migrateChat)
   .then(migrateUye)
   .then(migrateTeklif)
+  .then(migrateKampanya)
   .then(bootstrapAdmin)
   .then(() => {
     setInterval(sweep, 30 * 60 * 1000);
     keepAwake();
+    kampanyaZamanlayici();
     app.listen(PORT, () => console.log(`[boot] gokhan.ai dinlemede :${PORT} (min şifre ${PASSWORD_MIN})`));
   })
   .catch((e) => { console.error('[boot] başarısız:', e); process.exit(1); });
