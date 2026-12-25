@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Operasyon Paneli — GOKHAN SOFTWARE</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#2f271f;--dim:#6f6358;--card:#f6f1ec;--line:#e6ddd3;--clay:#d97757;--side:#2f271f;--g:#2f9e5b;--y:#d4a017;--r:#c0392b;--b:#4b6fd6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+a{color:inherit}
+.app{display:flex;min-height:100%}
+nav{flex:0 0 230px;background:var(--side);color:#e9dfd5;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+nav .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font-weight:800;color:#fff}
+nav .brand small{display:block;font-weight:500;color:#b3a597;font-size:12.5px}
+nav a{display:block;padding:10px 12px;border-radius:9px;text-decoration:none;font-weight:600}
+nav a.on,nav a:hover{background:#463a2f;color:#fff}
+nav .alt{margin-top:auto;font-size:13.5px;color:#b3a597;padding:8px}
+nav .alt a{display:inline;padding:0;font-weight:500;text-decoration:underline}
+main{flex:1;padding:24px clamp(16px,3vw,36px) 60px;max-width:1280px}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px;font-weight:800}
+h2{font-size:19px;margin:26px 0 10px}
+.sub{color:var(--dim);margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+button,.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 14px;min-height:42px;cursor:pointer}
+button.p{background:var(--clay);border-color:var(--clay);color:#fff}
+button.k{border:0;background:none;color:var(--r);padding:6px;min-height:auto;font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:80px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:var(--dim)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 6px}
+.kpi div{background:var(--card);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:28px;line-height:1.1}
+.kpi span{font-size:13.5px;color:var(--dim)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;display:flex;flex-direction:column;gap:6px}
+.mc:hover{border-color:var(--clay)}
+.mc h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--c)}
+.mc small{color:var(--dim);font-size:13.5px}
+.pill{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--card);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12.5px;color:var(--dim);font-weight:700;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.empty{background:var(--card);border-radius:12px;padding:22px;color:var(--dim)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.note{background:#fbf1ec;border:1px solid #f0cdbd;border-radius:12px;padding:12px 14px;font-size:14.5px}
+dialog{border:0;border-radius:14px;padding:0;max-width:560px;width:calc(100% - 32px)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog::backdrop{background:rgba(47,39,31,.45)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.err{color:var(--r);font-size:14px}
+.late{color:var(--r);font-weight:700}
+@media(max-width:760px){.app{flex-direction:column}nav{flex:none;flex-direction:row;flex-wrap:wrap;padding:10px}nav .brand{padding:4px 8px;width:100%}nav .alt{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="Operasyon menüsü">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M27 12 H24 Q22 12 22 14.5 V27 Q22 32 14 32 Q22 32 22 37 V49.5 Q22 52 24 52 H27" stroke="#D97757" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 12 H40 Q42 12 42 14.5 V27 Q42 32 50 32 Q42 32 42 37 V49.5 Q42 52 40 52 H37" stroke="#D97757" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="6.4" fill="#F0A57E"/></svg>
+      <div>Operasyon Paneli<small>GOKHAN SOFTWARE</small></div>
+    </div>
+    <a href="#kokpit" data-v="kokpit">Kokpit</a>
+    <a href="#isler" data-v="isler">İşler</a>
+    <a href="#kampanya" data-v="kampanya">Kampanya yanıtları</a>
+    <a href="#guvenlik" data-v="guvenlik">Güvenlik (OVERWATCH)</a>
+    <div class="alt"><span id="who"></span><br><a href="/panel.html">yönetim paneli</a> · <a href="/chat.html">çalışma alanı</a></div>
+  </nav>
+  <main id="main"><p class="sub">Yükleniyor…</p></main>
+</div>
+
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+
+<script src="/app.js"></script>
+<script>
+{
+const E = NP.esc, M = document.getElementById('main');
+const TUR = {firewall:'Firewall',switch:'Switch',ap:'Erişim noktası',sunucu:'Sunucu',bilgisayar:'Bilgisayar',yazici:'Yazıcı',ups:'UPS',program:'Program',lisans:'Lisans',alan_adi:'Alan adı',ssl:'SSL sertifikası',diger:'Diğer'};
+const IS_D = {acik:'Açık',devam:'Devam ediyor',bekliyor:'Bekliyor',kapandi:'Kapandı'};
+const ONC = {dusuk:'Düşük',orta:'Orta',yuksek:'Yüksek',kritik:'Kritik'};
+const MD = {aday:'Aday',aktif:'Aktif',pasif:'Pasif'};
+let me = null;
+
+const bugun = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const trTarih = (s) => s ? String(s).slice(0,10).split('-').reverse().join('.') : '—';
+const kalan = (s) => s ? Math.round((new Date(String(s).slice(0,10)+'T00:00:00') - new Date(bugun()+'T00:00:00'))/86400000) : null;
+const opt = (o, sec) => Object.keys(o).map(k => `<option value="${k}"${k===sec?' selected':''}>${E(o[k])}</option>`).join('');
+function renk(m){
+  if (m.durum === 'pasif') return '#8a7c70';
+  if (m.geciken_is > 0 || m.biten > 0) return 'var(--r)';
+  if (m.yaklasan > 0 || m.onemli_is > 0) return 'var(--y)';
+  if (m.durum === 'aday') return 'var(--b)';
+  return 'var(--g)';
+}
+
+/* ── formlar (tek diyalog) ── */
+const dlg = document.getElementById('dlg'), F = document.getElementById('dlgForm');
+function form(baslik, alanlar, gonder){
+  F.innerHTML = `<h2 style="margin:0">${E(baslik)}</h2>${alanlar}<div class="err" id="fErr"></div>
+    <div class="row"><span class="sp"></span><button type="button" id="fIptal">Vazgeç</button><button class="p" type="submit">Kaydet</button></div>`;
+  document.getElementById('fIptal').onclick = () => dlg.close();
+  F.onsubmit = async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(F).entries());
+    F.querySelectorAll('input[type=checkbox]').forEach(c => d[c.name] = c.checked);
+    const r = await gonder(d);
+    if (r && !r.ok) { document.getElementById('fErr').textContent = (r.data && r.data.error) || 'Kaydedilemedi.'; return; }
+    dlg.close(); route();
+  };
+  dlg.showModal();
+  const ilk = F.querySelector('input,select,textarea'); ilk && ilk.focus();
+}
+const inp = (n, l, v='', t='text') => `<label>${E(l)}<input name="${n}" id="f_${n}" type="${t}" value="${E(v ?? '')}"></label>`;
+const sel = (n, l, o, v) => `<label>${E(l)}<select name="${n}" id="f_${n}">${opt(o, v)}</select></label>`;
+const txt = (n, l, v='') => `<label>${E(l)}<textarea name="${n}" id="f_${n}">${E(v ?? '')}</textarea></label>`;
+
+function musteriFormu(m = {}){
+  form(m.id ? 'Müşteriyi düzenle' : 'Yeni müşteri',
+    inp('ad','Firma adı',m.ad) + `<div class="g2">${sel('durum','Durum',MD,m.durum||'aktif')}${inp('sektor','Sektör',m.sektor)}</div>
+     <div class="g2">${inp('yetkili','Yetkili kişi',m.yetkili)}${inp('telefon','Telefon',m.telefon,'tel')}</div>
+     <div class="g2">${inp('email','E-posta',m.email,'email')}${inp('alan_adi','Alan adı',m.alan_adi)}</div>
+     ${inp('adres','Adres',m.adres)}${inp('paket','Sözleşme / paket',m.paket)}${txt('notlar','Notlar',m.notlar)}`,
+    d => m.id ? NP.patch('/api/op/musteri/'+m.id, d) : NP.post('/api/op/musteri', d));
+}
+function varlikFormu(mid, v = {}){
+  form(v.id ? 'Kaydı düzenle' : 'Cihaz, program ya da lisans ekle',
+    `<div class="g2">${sel('tur','Tür',TUR,v.tur||'bilgisayar')}${inp('ad','Ad',v.ad)}</div>
+     <div class="g2">${inp('marka_model','Marka / model / sürüm',v.marka_model)}${inp('adres','IP, alan adı ya da URL',v.adres)}</div>
+     ${inp('bitis','Bitiş tarihi (lisans, garanti, SSL, alan adı)',v.bitis?String(v.bitis).slice(0,10):'','date')}${txt('notlar','Notlar',v.notlar)}`,
+    d => { d.musteri_id = mid; return v.id ? NP.patch('/api/op/varlik/'+v.id, d) : NP.post('/api/op/varlik', d); });
+}
+function isFormu(i = {}, musteriler = null){
+  const mSec = musteriler ? `<label>Müşteri<select name="musteri_id" id="f_musteri_id"><option value="">— Genel iş —</option>${musteriler.map(m=>`<option value="${m.id}"${String(m.id)===String(i.musteri_id)?' selected':''}>${E(m.ad)}</option>`).join('')}</select></label>` : '';
+  form(i.id ? 'İşi düzenle' : 'Yeni iş',
+    mSec + inp('baslik','Başlık',i.baslik) + txt('aciklama','Yapılacaklar / yapılanlar',i.aciklama) +
+    `<div class="g2">${sel('durum','Durum',IS_D,i.durum||'acik')}${sel('oncelik','Öncelik',ONC,i.oncelik||'orta')}</div>
+     <div class="g2">${inp('son_tarih','Son tarih',i.son_tarih?String(i.son_tarih).slice(0,10):'','date')}${inp('sure_dk','Harcanan süre (dk)',i.sure_dk||0,'number')}</div>
+     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="faturalanacak" id="f_fatura" style="width:auto"${i.faturalanacak?' checked':''}> Faturalanacak</label>`,
+    d => { if (!musteriler && i.musteri_id) d.musteri_id = i.musteri_id; return i.id ? NP.patch('/api/op/is/'+i.id, d) : NP.post('/api/op/is', d); });
+}
+
+/* ── görünümler ── */
+async function kokpit(){
+  const r = await NP.get('/api/op/kokpit'); if (!r.ok) return;
+  const d = r.data, ms = d.musteriler;
+  const aktif = ms.filter(m => m.durum === 'aktif').length, aday = ms.filter(m => m.durum === 'aday').length;
+  const acikIs = ms.reduce((t,m)=>t+m.acik_is,0);
+  M.innerHTML = `<div class="row"><h1>Kokpit</h1><span class="sp"></span><button id="yeniIs">Yeni iş</button><button class="p" id="yeniM">Yeni müşteri</button></div>
+   <p class="sub">${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
+   <div class="kpi">
+     <div><b>${aktif}</b><span>aktif müşteri</span></div><div><b>${aday}</b><span>aday</span></div>
+     <div><b>${acikIs}</b><span>açık iş</span></div><div><b>${d.bitisler.length}</b><span>30 gün içinde biten</span></div>
+     <a href="#kampanya" style="text-decoration:none"><div><b>${d.kampanya.yeni}</b><span>yeni kampanya yanıtı${d.kampanya.bagli?'':' · kutu bağlı değil'}</span></div></a>
+   </div>
+   ${d.kampanya.bagli ? '' : '<p class="note">Kampanya yanıtlarının buraya gelmesi için <a href="/panel.html">yönetim panelinde</a> Kampanya e-postaları sekmesinden info@ kutusunun şifresini girin.</p>'}
+   <h2>Bugün yapılacaklar</h2>
+   ${d.bugun.length ? `<div class="scroll"><table><thead><tr><th>İş</th><th>Müşteri</th><th>Son tarih</th><th>Öncelik</th></tr></thead><tbody>${d.bugun.map(i=>`<tr>
+     <td><a href="#" data-is='${i.id}'>${E(i.baslik)}</a></td><td>${i.musteri_id?`<a href="#m-${i.musteri_id}">${E(i.musteri||'')}</a>`:'—'}</td>
+     <td class="${kalan(i.son_tarih)<0?'late':''}">${trTarih(i.son_tarih)}</td><td>${E(ONC[i.oncelik])}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Bugüne ya da geçmişe tarihli açık iş yok.</div>'}
+   <h2>Müşteriler</h2>
+   ${ms.length ? `<div class="cards">${ms.map(m=>`<a class="mc" href="#m-${m.id}"><h3><span class="dot" style="--c:${renk(m)}"></span>${E(m.ad)}</h3>
+     <small>${E(MD[m.durum])}${m.sektor?' · '+E(m.sektor):''}${m.paket?' · '+E(m.paket):''}</small>
+     <div class="row" style="gap:6px"><span class="pill">${m.acik_is} açık iş</span>${m.geciken_is?`<span class="pill late">${m.geciken_is} geciken</span>`:''}<span class="pill">${m.varlik} kayıt</span>${m.biten?`<span class="pill late">${m.biten} süresi dolmuş</span>`:''}${m.ilk_bitis?`<span class="pill">ilk bitiş ${trTarih(m.ilk_bitis)}</span>`:''}</div></a>`).join('')}</div>`
+     : '<div class="empty">Henüz müşteri yok. "Yeni müşteri" ile ekleyin ya da Kampanya yanıtlarından yanıt veren firmaları aday olarak alın.</div>'}
+   <h2>Yaklaşan bitişler (30 gün)</h2>
+   ${d.bitisler.length ? `<div class="scroll"><table><thead><tr><th>Ne</th><th>Müşteri</th><th>Bitiş</th><th>Kalan</th></tr></thead><tbody>${d.bitisler.map(v=>{const k=kalan(v.bitis);return `<tr>
+     <td>${E(v.ad)} <span class="pill">${E(TUR[v.tur]||v.tur)}</span></td><td><a href="#m-${v.musteri_id}">${E(v.musteri)}</a></td><td>${trTarih(v.bitis)}</td>
+     <td class="${k<=7?'late':''}">${k<0?(-k)+' gün geçti':k===0?'bugün':k+' gün'}</td></tr>`}).join('')}</tbody></table></div>` : '<div class="empty">30 gün içinde biten lisans, garanti, SSL ya da alan adı yok.</div>'}`;
+  document.getElementById('yeniM').onclick = () => musteriFormu();
+  document.getElementById('yeniIs').onclick = () => isFormu({}, ms);
+  M.querySelectorAll('[data-is]').forEach(a => a.onclick = (e) => { e.preventDefault(); isFormu(d.bugun.find(i => String(i.id) === a.dataset.is), ms); });
+}
+
+let mSekme = 'ozet';
+async function musteri(id){
+  const r = await NP.get('/api/op/musteri/'+id);
+  if (!r.ok) { M.innerHTML = '<div class="empty">Müşteri bulunamadı. <a href="#kokpit">Kokpite dön</a></div>'; return; }
+  const { musteri: m, varliklar, isler, posta } = r.data;
+  const acik = isler.filter(i => i.durum !== 'kapandi');
+  const sekmeler = {ozet:'Özet', varlik:`Cihaz ve programlar (${varliklar.length})`, isler:`İşler (${acik.length})`, guvenlik:'Güvenlik'};
+  const ozet = `<div class="g2">
+      <div><h2>Bilgiler</h2><table><tbody>${[['Durum',MD[m.durum]],['Sektör',m.sektor],['Yetkili',m.yetkili],['Telefon',m.telefon],['E-posta',m.email],['Alan adı',m.alan_adi],['Adres',m.adres],['Sözleşme / paket',m.paket],['Kaynak',m.kaynak]].filter(x=>x[1]).map(x=>`<tr><td style="color:var(--dim);width:40%">${x[0]}</td><td>${E(x[1])}</td></tr>`).join('')}</tbody></table>
+      ${m.notlar?`<h2>Notlar</h2><p style="white-space:pre-wrap;margin:0">${E(m.notlar)}</p>`:''}</div>
+      <div><h2>Açık işler</h2>${acik.length?acik.slice(0,8).map(i=>`<p style="margin:0 0 8px"><a href="#" data-is="${i.id}">${E(i.baslik)}</a> <span class="pill">${E(IS_D[i.durum])}</span> ${i.son_tarih?`<span class="${kalan(i.son_tarih)<0?'late':''}">${trTarih(i.son_tarih)}</span>`:''}</p>`).join(''):'<div class="empty">Açık iş yok.</div>'}
+      ${posta.length?`<h2>Kampanya yazışmaları</h2>${posta.map(p=>`<p style="margin:0 0 10px;font-size:14.5px"><b>${p.tur==='geri_donen'?'Geri döndü':p.cikar?'Listeden çıkar':'Yanıt'}</b> · ${p.tarih?new Date(p.tarih).toLocaleDateString('tr-TR'):''}<br><span style="color:var(--dim)">${E((p.ozet||'').slice(0,280))}</span></p>`).join('')}`:''}</div></div>`;
+  const vTab = varliklar.length ? `<div class="scroll"><table><thead><tr><th>Ad</th><th>Tür</th><th>Model / sürüm</th><th>Adres</th><th>Bitiş</th><th></th></tr></thead><tbody>${varliklar.map(v=>{const k=kalan(v.bitis);return `<tr>
+      <td><a href="#" data-v="${v.id}">${E(v.ad)}</a>${v.notlar?`<div style="color:var(--dim);font-size:13px">${E(v.notlar.slice(0,120))}</div>`:''}</td><td>${E(TUR[v.tur]||v.tur)}</td><td>${E(v.marka_model)}</td><td>${E(v.adres)}</td>
+      <td class="${k!==null&&k<=30?'late':''}">${trTarih(v.bitis)}</td><td><button class="k" data-vsil="${v.id}" aria-label="Sil">Sil</button></td></tr>`}).join('')}</tbody></table></div>`
+    : '<div class="empty">Firewall, switch, erişim noktası, sunucu, bilgisayar, kurduğumuz programlar, lisanslar, alan adı ve SSL kayıtları burada tutulur. Bitiş tarihi girilenler kokpitte 30 gün kala görünür.</div>';
+  const iTab = isler.length ? `<div class="scroll"><table><thead><tr><th>İş</th><th>Durum</th><th>Öncelik</th><th>Son tarih</th><th>Süre</th></tr></thead><tbody>${isler.map(i=>`<tr>
+      <td><a href="#" data-is="${i.id}">${E(i.baslik)}</a>${i.faturalanacak?' <span class="pill">faturalanacak</span>':''}</td><td>${E(IS_D[i.durum])}</td><td>${E(ONC[i.oncelik])}</td>
+      <td class="${i.durum!=='kapandi'&&kalan(i.son_tarih)<0?'late':''}">${trTarih(i.son_tarih)}</td><td>${i.sure_dk?i.sure_dk+' dk':'—'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Bu müşteri için iş kaydı yok.</div>';
+  const gTab = guvenlikMetni(m);
+  M.innerHTML = `<p class="sub"><a href="#kokpit">Kokpit</a> / ${E(m.ad)}</p>
+    <div class="row"><h1>${E(m.ad)}</h1><span class="pill">${E(MD[m.durum])}</span><span class="sp"></span>
+      <button id="mDuz">Düzenle</button><button id="vEkle">Cihaz / program ekle</button><button class="p" id="iEkle">Yeni iş</button></div>
+    <div class="tabs" role="tablist">${Object.keys(sekmeler).map(k=>`<button role="tab" data-s="${k}" class="${k===mSekme?'on':''}">${sekmeler[k]}</button>`).join('')}</div>
+    <div id="sk">${{ozet, varlik:vTab, isler:iTab, guvenlik:gTab}[mSekme]}</div>
+    ${me && me.role==='admin' ? '<p style="margin-top:40px"><button class="k" id="mSil">Müşteriyi sil</button></p>' : ''}`;
+  M.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { mSekme = b.dataset.s; musteri(id); });
+  document.getElementById('mDuz').onclick = () => musteriFormu(m);
+  document.getElementById('vEkle').onclick = () => varlikFormu(m.id);
+  document.getElementById('iEkle').onclick = () => isFormu({ musteri_id: m.id });
+  M.querySelectorAll('[data-is]').forEach(a => a.onclick = (e) => { e.preventDefault(); isFormu(isler.find(i => String(i.id) === a.dataset.is)); });
+  M.querySelectorAll('[data-v]').forEach(a => a.onclick = (e) => { e.preventDefault(); varlikFormu(m.id, varliklar.find(v => String(v.id) === a.dataset.v)); });
+  M.querySelectorAll('[data-vsil]').forEach(b => b.onclick = () => silOnay('Bu kaydı silmek istiyor musunuz?', () => NP.del('/api/op/varlik/'+b.dataset.vsil)));
+  const ms = document.getElementById('mSil');
+  if (ms) ms.onclick = () => silOnay(`${m.ad} ve tüm kayıtları (cihazlar, işler) silinsin mi? Bu geri alınamaz.`, async () => { const r = await NP.del('/api/op/musteri/'+m.id); if (r.ok) location.hash = '#kokpit'; return r; });
+}
+function silOnay(soru, yap){
+  F.innerHTML = `<h2 style="margin:0">Emin misiniz?</h2><p style="margin:0">${E(soru)}</p><div class="err" id="fErr"></div>
+    <div class="row"><span class="sp"></span><button type="button" id="fIptal">Vazgeç</button><button class="p" type="submit" style="background:var(--r);border-color:var(--r)">Sil</button></div>`;
+  document.getElementById('fIptal').onclick = () => dlg.close();
+  F.onsubmit = async (e) => { e.preventDefault(); const r = await yap(); if (r && !r.ok) { document.getElementById('fErr').textContent = (r.data&&r.data.error)||'Silinemedi.'; return; } dlg.close(); route(); };
+  dlg.showModal();
+}
+
+async function islerG(){
+  const hepsi = location.hash === '#isler-hepsi';
+  const [r, k] = await Promise.all([NP.get('/api/op/isler' + (hepsi ? '?hepsi=1' : '')), NP.get('/api/op/kokpit')]);
+  if (!r.ok) return;
+  const isler = r.data.isler, ms = k.ok ? k.data.musteriler : [];
+  M.innerHTML = `<div class="row"><h1>İşler</h1><span class="sp"></span><a class="btn" href="${hepsi?'#isler':'#isler-hepsi'}" style="text-decoration:none;display:inline-flex;align-items:center">${hepsi?'Yalnız açıklar':'Kapananlarla birlikte'}</a><button class="p" id="yeniIs">Yeni iş</button></div>
+    <p class="sub">Tüm müşterilerin ${hepsi?'bütün':'açık'} işleri, önceliğe ve son tarihe göre.</p>
+    ${isler.length ? `<div class="scroll"><table><thead><tr><th>İş</th><th>Müşteri</th><th>Durum</th><th>Öncelik</th><th>Son tarih</th><th>Sorumlu</th></tr></thead><tbody>${isler.map(i=>`<tr>
+      <td><a href="#" data-is="${i.id}">${E(i.baslik)}</a></td><td>${i.musteri_id?`<a href="#m-${i.musteri_id}">${E(i.musteri||'')}</a>`:'Genel'}</td><td>${E(IS_D[i.durum])}</td><td>${E(ONC[i.oncelik])}</td>
+      <td class="${i.durum!=='kapandi'&&kalan(i.son_tarih)<0?'late':''}">${trTarih(i.son_tarih)}</td><td>${E(i.sorumlu)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Açık iş yok.</div>'}`;
+  document.getElementById('yeniIs').onclick = () => isFormu({}, ms);
+  M.querySelectorAll('[data-is]').forEach(a => a.onclick = (e) => { e.preventDefault(); isFormu(isler.find(i => String(i.id) === a.dataset.is), ms); });
+}
+
+async function kampanyaG(){
+  const r = await NP.get('/api/op/kampanya'); if (!r.ok) return;
+  const p = r.data.posta;
+  M.innerHTML = `<h1>Kampanya yanıtları</h1>
+    <p class="sub">info@gokhansoftware.com kutusuna gelen yanıtlar ve geri dönen e-postalar. Yanıt veren firmayı tek tıkla aday müşteri yapın.</p>
+    ${p.length ? `<div class="scroll"><table><thead><tr><th>Tarih</th><th>Kimden</th><th>İçerik</th><th></th></tr></thead><tbody>${p.map(x=>`<tr>
+      <td style="white-space:nowrap">${x.tarih?new Date(x.tarih).toLocaleDateString('tr-TR'):'—'}</td>
+      <td>${x.tur==='geri_donen'?`<b class="late">Geri döndü</b><br>${E(x.ilgili||'?')}`:`${x.cikar?'<b class="late">Listeden çıkar</b><br>':''}${E(x.kimden_ad||'')}<br><span style="color:var(--dim)">${E(x.kimden)}</span>`}<div style="color:var(--dim);font-size:13px">${E(x.konu)}</div></td>
+      <td style="white-space:pre-wrap;font-size:14px;max-width:460px">${E((x.tur==='geri_donen'?x.neden:x.ozet||'').slice(0,500))}</td>
+      <td>${x.tur==='yanit'&&!x.cikar?(x.islendi?'<span class="pill">işlendi</span>':`<button class="p" data-aday="${x.id}">Aday yap</button>`):''}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty">Henüz kayıt yok. Kutu bağlı değilse <a href="/panel.html">yönetim panelinde</a> Kampanya e-postaları sekmesinden info@ şifresini girin; ilk taramada geçmiş yanıtlar da gelir.</div>'}`;
+  M.querySelectorAll('[data-aday]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const r = await NP.post('/api/op/kampanya/'+b.dataset.aday+'/aday');
+    if (r.ok) location.hash = '#m-' + r.data.musteri.id; else { b.disabled = false; b.textContent = 'Hata'; }
+  });
+}
+
+function guvenlikMetni(m){
+  return `<div class="note"><b>OVERWATCH henüz bu panele bağlı değil.</b> Güvenlik taraması, Wazuh uyarıları, uzaktan yönetim (RMM) ve ağ cihazı izleme Master Destek'teki sunucu kurulunca bu sekmeye gelecek (plan v3.1, F3–F6).${m?' O zamana kadar bu müşterinin firewall, sunucu ve bilgisayarlarını "Cihaz ve programlar" sekmesine kaydedin; izleme kurulunca aynı kayıtlara bağlanacak.':''}</div>
+    <h2>Şimdi yapılabilenler</h2>
+    <p style="margin:0 0 8px">Ücretsiz e-posta ve web güvenlik kontrolü: <a href="https://gokhansoftware.com/guvenlik-kontrolu.html${m&&m.alan_adi?'?d='+encodeURIComponent(m.alan_adi):''}">${m&&m.alan_adi?E(m.alan_adi)+' için çalıştır':'güvenlik kontrolünü aç'}</a></p>
+    <h2>Sunucu tarafında bekleyenler</h2>
+    <p style="margin:0">1. Master Destek'ten yazılı izin ve ayrı dış IP bilgisi · 2. Ayrı VLAN ve WireGuard VPN · 3. OVERWATCH kodunun yerinin bulunması · 4. Wazuh, Tactical RMM, LibreNMS kurulumu.</p>`;
+}
+
+/* ── yönlendirme ── */
+async function route(){
+  const h = location.hash || '#kokpit';
+  document.querySelectorAll('nav a[data-v]').forEach(a => a.classList.toggle('on', h.startsWith('#'+a.dataset.v) || (a.dataset.v==='kokpit' && h.startsWith('#m-'))));
+  if (h.startsWith('#m-')) return musteri(h.slice(3));
+  if (h.startsWith('#isler')) return islerG();
+  if (h === '#kampanya') return kampanyaG();
+  if (h === '#guvenlik') { M.innerHTML = '<h1>Güvenlik (OVERWATCH)</h1>' + guvenlikMetni(null); return; }
+  return kokpit();
+}
+NP.guard({}).then(u => {
+  if (!u) return;
+  me = u;
+  document.getElementById('who').textContent = (u.displayName || u.username);
+  addEventListener('hashchange', () => { if (!location.hash.startsWith('#m-')) mSekme = 'ozet'; route(); });
+  route();
+});
+}
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import { chatRouter, migrateChat } from './chat.js';
 import { mountSor } from './sor.js';
 import { mountUye, migrateUye } from './uye.js';
 import { mountTeklifAcik, mountTeklifPanel, migrateTeklif } from './teklif.js';
+import { mountOperasyon, migrateOperasyon } from './operasyon.js';
 import { mountKampanyaApi, mountKampanyaPanel, migrateKampanya, kampanyaZamanlayici } from './kampanya.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -125,6 +126,7 @@ app.use('/api', csrfGuard);
 const { uyeGetir } = mountUye(app, { ipOf, uaOf, PROD });
 mountTeklifPanel(app, { ipOf, uaOf, uyeGetir, requireAuth, requireAdmin });
 mountKampanyaPanel(app, { requireAuth, requireAdmin, audit, actorOf });
+mountOperasyon(app, { requireAuth, requireAdmin, audit, actorOf });
 
 /* ── oturum ──────────────────────────────────────────── */
 
@@ -478,6 +480,7 @@ migrate()
   .then(migrateUye)
   .then(migrateTeklif)
   .then(migrateKampanya)
+  .then(migrateOperasyon)
   .then(bootstrapAdmin)
   .then(() => {
     setInterval(sweep, 30 * 60 * 1000);
