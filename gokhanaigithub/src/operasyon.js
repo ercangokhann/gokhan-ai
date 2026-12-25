@@ -193,12 +193,15 @@ export function mountOperasyon(app, { requireAuth, requireAdmin, audit, actorOf 
 
   /* işler */
   app.get(r('/isler'), requireAuth, async (req, res) => {
-    const hepsi = req.query.hepsi === '1';
+    const hepsi = req.query.hepsi === '1', benim = req.query.benim === '1';
+    const kosul = [];
+    if (!hepsi) kosul.push("i.durum<>'kapandi'");
+    if (benim) kosul.push('i.sorumlu = $1');
     const { rows } = await q(
       `SELECT i.*, m.ad AS musteri FROM op_is i LEFT JOIN op_musteri m ON m.id=i.musteri_id
-        ${hepsi ? '' : "WHERE i.durum<>'kapandi'"}
+        ${kosul.length ? 'WHERE ' + kosul.join(' AND ') : ''}
         ORDER BY (i.durum='kapandi'), CASE i.oncelik WHEN 'kritik' THEN 0 WHEN 'yuksek' THEN 1 WHEN 'orta' THEN 2 ELSE 3 END,
-                 i.son_tarih NULLS LAST, i.id DESC LIMIT 500`);
+                 i.son_tarih NULLS LAST, i.id DESC LIMIT 500`, benim ? [req.user.username] : []);
     res.json({ isler: rows });
   });
 
@@ -210,7 +213,7 @@ export function mountOperasyon(app, { requireAuth, requireAdmin, audit, actorOf 
       `INSERT INTO op_is (musteri_id,baslik,aciklama,durum,oncelik,son_tarih,sure_dk,faturalanacak,sorumlu)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
       [b.musteri_id || null, baslik, metin(b.aciklama, 5000), secim(b.durum, DURUM_IS, 'acik'), secim(b.oncelik, ONCELIK, 'orta'),
-       tarih(b.son_tarih), Math.max(0, Math.min(100000, Number(b.sure_dk) || 0)), !!b.faturalanacak, metin(b.sorumlu || req.user.display_name || req.user.username, 100)]);
+       tarih(b.son_tarih), Math.max(0, Math.min(100000, Number(b.sure_dk) || 0)), !!b.faturalanacak, metin(b.sorumlu || req.user.username, 100)]);
     await kaydet(req, 'op.is.ekle', baslik);
     res.json({ is: rows[0] });
   });
@@ -238,6 +241,26 @@ export function mountOperasyon(app, { requireAuth, requireAdmin, audit, actorOf 
     if (!rows[0]) return res.status(404).json({ error: 'İş bulunamadı.' });
     await kaydet(req, 'op.is.sil', rows[0].baslik);
     res.json({ ok: true });
+  });
+
+  /* personel: işe atanabilecek kullanıcılar (yalnız ad ve kullanıcı adı) */
+  app.get(r('/personel'), requireAuth, async (req, res) => {
+    const { rows } = await q(`SELECT username, display_name FROM users WHERE disabled=false ORDER BY display_name, username`);
+    res.json({ personel: rows, ben: req.user.username, yonetici: req.user.role === 'admin' });
+  });
+
+  /* OVERWATCH adresi (VPN içindeki iç adres); düğme bunu açar */
+  app.get(r('/ayar'), requireAuth, async (req, res) => {
+    const { rows } = await q(`SELECT deger FROM ayarlar WHERE anahtar='overwatch_url'`);
+    res.json({ overwatch_url: rows[0]?.deger || '' });
+  });
+  app.post(r('/ayar'), requireAuth, requireAdmin, async (req, res) => {
+    const url = metin(req.body?.overwatch_url, 300);
+    if (url && !/^https?:\/\/[^\s"'<>]+$/i.test(url)) return res.status(400).json({ error: 'Adres http:// ya da https:// ile başlamalı.' });
+    await q(`INSERT INTO ayarlar (anahtar, deger) VALUES ('overwatch_url',$1)
+             ON CONFLICT (anahtar) DO UPDATE SET deger=EXCLUDED.deger, guncellendi=now()`, [url]);
+    await kaydet(req, 'op.ayar', 'overwatch_url');
+    res.json({ overwatch_url: url });
   });
 
   /* kampanya yanıtları (Gokhan AI kutu takibinden) → aday müşteri */
